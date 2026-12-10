@@ -39,4 +39,4 @@ export function renderLocalSyncDepsWorkflow(opts?: {
   dirs?: string[];
   commitMode?: string;
 }): string;
-export function renderDependabotConfig(opts?: { sitePath?: string }): string;
+export function renderDependabotConfig(opts?: { sitePath?: string; hasRootPackageJson?: boolean }): string;

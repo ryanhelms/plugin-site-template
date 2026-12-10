@@ -320,12 +320,19 @@ jobs:
 `;
 }
 
-export function renderDependabotConfig({ sitePath = '.' } = {}) {
+export function renderDependabotConfig({ sitePath = '.', hasRootPackageJson = true } = {}) {
   const siteRel = sitePath === '.' ? '.' : sitePath.replace(/^\/+|\/+$/g, '');
-  const siteBlock =
-    siteRel !== '.'
-      ? `  - package-ecosystem: npm
-    directory: /${siteRel}
+  const dirs = [];
+  if (siteRel === '.') {
+    dirs.push('/');
+  } else {
+    if (hasRootPackageJson) dirs.push('/');
+    dirs.push(`/${siteRel}`);
+  }
+  const blocks = dirs
+    .map(
+      (dir) => `  - package-ecosystem: npm
+    directory: ${dir}
     registries:
       - github-packages
     schedule:
@@ -335,9 +342,9 @@ export function renderDependabotConfig({ sitePath = '.' } = {}) {
         patterns:
           - "@ryanhelms/*"
     commit-message:
-      prefix: "chore(deps)"
-`
-      : '';
+      prefix: "chore(deps)"`,
+    )
+    .join('\n');
   return `version: 2
 registries:
   github-packages:
@@ -346,19 +353,8 @@ registries:
     replaces-base: false
     token: \${{secrets.PACKAGES_READ_TOKEN}}
 updates:
-  - package-ecosystem: npm
-    directory: /
-    registries:
-      - github-packages
-    schedule:
-      interval: daily
-    groups:
-      ryanhelms-packages:
-        patterns:
-          - "@ryanhelms/*"
-    commit-message:
-      prefix: "chore(deps)"
-${siteBlock}`;
+${blocks}
+`;
 }
 
 export function configureDeploy({
@@ -422,11 +418,14 @@ export function configureDeploy({
     customDomain !== undefined
       ? String(customDomain).trim()
       : existingDeploy.cloudflare?.customDomain || existingSiteCfg.customDomain || '';
+  const hasRootPkg = fs.existsSync(path.join(repoRoot, 'package.json'));
   const resolvedDirs =
     Array.isArray(orgDepDirs) && orgDepDirs.length > 0
       ? orgDepDirs
       : isSubdirSite
-        ? ['.', sitePathRel]
+        ? hasRootPkg
+          ? ['.', sitePathRel]
+          : [sitePathRel]
         : ['.'];
   const resolvedCommitMode = commitMode || (isSubdirSite ? 'pr' : 'direct');
 
@@ -564,7 +563,7 @@ export function configureDeploy({
     touched.push('.github/workflows/sync-ryanhelms-deps.yml');
 
     const dependabotPath = path.join(repoRoot, '.github', 'dependabot.yml');
-    fs.writeFileSync(dependabotPath, renderDependabotConfig({ sitePath: sitePathRel }), 'utf8');
+    fs.writeFileSync(dependabotPath, renderDependabotConfig({ sitePath: sitePathRel, hasRootPackageJson: hasRootPkg }), 'utf8');
     touched.push('.github/dependabot.yml');
   }
 
