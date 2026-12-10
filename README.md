@@ -1,14 +1,17 @@
 # plugin-site-template
 
-React + Vite + TypeScript static website template for `ryanhelms/marketplace` plugins, deployed to **Cloudflare Workers Static Assets** and built on **`@ryanhelms/tokens`** and **`@ryanhelms/ui`**.
+Self-contained React + Vite + TypeScript static website template for `ryanhelms/marketplace` plugins, deployed to **Cloudflare Workers Static Assets** and built on **`@ryanhelms/tokens`** and **`@ryanhelms/ui`**.
 
-## What is included
+## What is built directly into the template
 
-- **Helms Design System by default:** Consumes `@ryanhelms/tokens` and `@ryanhelms/ui` from GitHub Packages (`.npmrc` included), with dark-first console styling and a light/dark theme toggle.
-- **Automatic `@ryanhelms/*` updates:** `.github/workflows/sync-ryanhelms-deps.yml` calls `ryanhelms/marketplace/.github/workflows/sync-ryanhelms-deps.yml@main` on `repository_dispatch: ryanhelms-package-published` (sent by `ryanhelms/marketplace-source` whenever `@ryanhelms/tokens`, `@ryanhelms/ui`, or other org packages publish), on a daily schedule, and alongside Dependabot.
-- **Versioned builds & live display:** `scripts/resolve-version.mjs` resolves the canonical plugin version from `VITE_PLUGIN_VERSION` → `../.claude-plugin/plugin.json` → `plugin.site.json` → `package.json`, injects it into the UI (header badge, hero build facts, footer status bar), and emits `dist/version.json`.
-- **Cloudflare Workers Static Assets deploy:** `.github/workflows/deploy-site.yml` calls `ryanhelms/marketplace/.github/workflows/deploy-site.yml@main` on push to `main` (and runs a dry-run build/test on PRs), tagging each deploy with `v<version>-<short-sha>` and supporting optional `<plugin>.helms.ai` custom domains.
-- **Preinstalled & synced `rulebook`:** `.rules/` is subscribed to [`ryanhelms/plugin-rulebook-hub`](https://github.com/ryanhelms/plugin-rulebook-hub) (`packs: ["plugin-website"]`) with SHA-256 locking (`hub-lock.json`), embedded `.rules/sync.mjs`, and compiled projections for Claude Code, OpenAI Codex, and Google Antigravity.
+- **Self-contained local GitHub Actions workflows:** `.github/workflows/deploy-site.yml` and `.github/workflows/sync-ryanhelms-deps.yml` live directly in each repo (no external marketplace deploy workflow indirection).
+- **Local deployment configuration & pre-deploy gate:**
+  - `deploy.config.json` holds all repo-specific deployment settings (`pluginName`, `repository`, `cloudflare.workerName`, `cloudflare.customDomain`, `orgDeps`, `rulebook`, `requiredSecrets`).
+  - `scripts/configure-deploy.mjs` replaces all templated placeholders (`__PLUGIN_NAME__`, `__WORKER_NAME__`, `<plugin-name>`) across `deploy.config.json`, `wrangler.jsonc`, `plugin.site.json`, `package.json`, `index.html`, and local `.github/workflows/*.yml`, then marks `configured: true`.
+  - `scripts/validate-deploy-config.mjs` runs automatically before every deployment (and in CI on every PR and push to `main`), verifying zero placeholders, exact cross-file consistency, no hardcoded `account_id`, rulebook sync, and (with `--check-secrets`) required GitHub secrets.
+- **Helms Design System by default:** Consumes `@ryanhelms/tokens` and `@ryanhelms/ui` from GitHub Packages (`.npmrc` included), kept automatically up to date by the local `.github/workflows/sync-ryanhelms-deps.yml`, `scripts/sync-ryanhelms-deps.mjs`, and `.github/dependabot.yml`.
+- **Versioned builds & live display:** `scripts/resolve-version.mjs` resolves the canonical plugin version (`VITE_PLUGIN_VERSION` → `../.claude-plugin/plugin.json` → `plugin.site.json` → `package.json`), displays it in the header, hero facts, release ledger, and footer status bar, and emits `dist/version.json`.
+- **Preinstalled & synced `rulebook`:** `.rules/` is subscribed to [`ryanhelms/plugin-rulebook-hub`](https://github.com/ryanhelms/plugin-rulebook-hub) (`packs: ["plugin-website"]`) with SHA-256 locking (`hub-lock.json`) and embedded `.rules/sync.mjs`.
 
 ## Quickstart
 
@@ -17,24 +20,20 @@ NODE_AUTH_TOKEN=$(gh auth token) npm install
 npm run dev
 ```
 
-Verify types, tests, rulebook projections, and the versioned static build:
+Configure templated values for your plugin repo before first deploy (automated by **`plugin-forge`** skills):
+
+```bash
+node scripts/configure-deploy.mjs --name my-plugin --domain my-plugin.helms.ai
+npm run validate:deploy
+```
+
+Verify everything locally:
 
 ```bash
 npm run typecheck
 npm test
 npm run check:rules
+node scripts/validate-deploy-config.mjs --allow-template
 npm run build
 cat dist/version.json
 ```
-
-## Using inside a plugin repository
-
-The fastest way to add this template to an existing or new plugin repo is via the **`plugin-forge`** plugin (`forge_init_plugin` or `forge_add_site`).
-
-To wire it manually into `<plugin-repo>/site/`:
-
-1. Copy the template into `site/` and edit `site/plugin.site.json` and `site/wrangler.jsonc`.
-2. Call `ryanhelms/marketplace/.github/workflows/release-plugin.yml@main` (or `deploy-site.yml@main`) on `push` to `main`.
-3. Configure repository secrets:
-   - `CLOUDFLARE_API_TOKEN` & `CLOUDFLARE_ACCOUNT_ID` for Cloudflare deploys
-   - `PACKAGES_READ_TOKEN` (optional if the repo has GitHub Packages Actions Read access to `@ryanhelms/tokens` and `@ryanhelms/ui`)
