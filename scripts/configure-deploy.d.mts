@@ -2,6 +2,8 @@ import type { DeployValidationResult } from './validate-deploy-config.mjs';
 
 export function configureDeploy(opts?: {
   siteDir?: string;
+  repoRoot?: string;
+  pluginPath?: string;
   pluginName?: string;
   displayName?: string;
   repository?: string;
