@@ -6,14 +6,48 @@ import { configureDeploy } from '../scripts/configure-deploy.mjs';
 import { validateDeployConfig } from '../scripts/validate-deploy-config.mjs';
 
 describe('Local deployment configuration and validation', () => {
-  it('blocks deployment while templated placeholders remain unless --allow-template is set', () => {
-    const templateRoot = process.cwd();
-    const strict = validateDeployConfig({ siteDir: templateRoot, allowTemplate: false, skipRulebook: true });
-    expect(strict.ok).toBe(false);
-    expect(strict.needsConfiguration).toBe(true);
+  it('blocks unconfigured templated placeholders unless --allow-template is set', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'site-unconfigured-'));
+    try {
+      for (const f of ['wrangler.jsonc', 'plugin.site.json', 'package.json', '.npmrc', 'index.html']) {
+        fs.copyFileSync(path.join(process.cwd(), f), path.join(tmp, f));
+      }
+      fs.writeFileSync(
+        path.join(tmp, 'deploy.config.json'),
+        JSON.stringify(
+          {
+            configured: false,
+            pluginName: '__PLUGIN_NAME__',
+            repository: 'https://github.com/ryanhelms/__PLUGIN_NAME__',
+            marketplace: 'ryanhelms/marketplace',
+            cloudflare: { workerName: '__WORKER_NAME__', customDomain: '' },
+          },
+          null,
+          2,
+        ),
+      );
+      fs.mkdirSync(path.join(tmp, '.github', 'workflows'), { recursive: true });
+      fs.writeFileSync(path.join(tmp, '.github', 'workflows', 'deploy-site.yml'), 'name: deploy-site\n');
 
-    const allowed = validateDeployConfig({ siteDir: templateRoot, allowTemplate: true, skipRulebook: true });
-    expect(allowed.ok).toBe(true);
+      const strict = validateDeployConfig({ siteDir: tmp, allowTemplate: false, skipRulebook: true });
+      expect(strict.ok).toBe(false);
+      expect(strict.needsConfiguration).toBe(true);
+
+      const allowed = validateDeployConfig({ siteDir: tmp, allowTemplate: true, skipRulebook: true });
+      expect(allowed.ok).toBe(true);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('validates the current site directory cleanly', () => {
+    const deployCfg = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'deploy.config.json'), 'utf8'));
+    const res = validateDeployConfig({
+      siteDir: process.cwd(),
+      allowTemplate: deployCfg.configured !== true,
+      skipRulebook: true,
+    });
+    expect(res.ok).toBe(true);
   });
 
   it('configures templated files to repo-specific values and passes strict validation', () => {
