@@ -20,7 +20,12 @@ stale_after: "2027-06-10T00:00:00Z"
 | :--- | :--- |
 | `@ryanhelms/tokens` | Design tokens (`--bg-*`, `--text-*`, `--accent*`, `--font-*`) for dark and light themes |
 | `@ryanhelms/ui` | Single standard atomic components package (`atoms/`, `molecules/`, `organisms/`, `templates/` including `PluginSiteTemplate`) |
-| `@ryanhelms/docs` | OKF 0.2 compiler, Vite plugin, CI hygiene validator, and Web 3.0 Knowledge Browser (`/docs`, `/docs/graph`, `⌘K` BM25 search) |
+| `@ryanhelms/docs` | OKF 0.2 compiler, Vite plugin, CI hygiene validator, and Web 3.0 Knowledge Browser (`/docs`, `/docs/graph` interactive force graph, collapsible/pinnable per-URL rails, `⌘K` BM25 search) |
+
+## Rulebook Hub & Pre-Commit Docs-Sync
+
+- `.rules/` is subscribed to `ryanhelms/plugin-site-rulebook-hub` (`npm run check:rules`).
+- Activate local pre-commit checks with `npm run hooks:install` (sets `core.hooksPath=.githooks`), running `scripts/check-docs-precommit.mjs` on every commit to enforce OKF 0.2 conformance, rulebook sync, version parity, and staged code-to-docs parity.
 
 ## Next Steps
 

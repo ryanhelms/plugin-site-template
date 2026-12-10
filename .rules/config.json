@@ -22,10 +22,10 @@
   "pluginVersion": "0.2.0",
   "hub": {
     "enabled": true,
-    "name": "plugin-rulebook-hub",
-    "remote": "https://github.com/ryanhelms/plugin-rulebook-hub.git",
+    "name": "plugin-site-rulebook-hub",
+    "remote": "https://github.com/ryanhelms/plugin-site-rulebook-hub.git",
     "packs": [
-      "plugin-website"
+      "plugin-site"
     ],
     "include": [],
     "exclude": []

@@ -12,7 +12,7 @@ Self-contained React + Vite + TypeScript static website template for `ryanhelms/
   - `scripts/setup-github-deploy.mjs` (`npm run setup:github`) automatically provisions missing Actions & Dependabot secrets from the private encrypted vault (`ryanhelms/plugin-deploy-vault`), either via GitHub Actions dispatch (zero local keys required!) or in-memory AES-256-GCM decryption (`FORGE_VAULT_KEY`).
 - **Helms Design System by default:** Consumes `@ryanhelms/tokens` and `@ryanhelms/ui` from GitHub Packages (`.npmrc` included), kept automatically up to date by the local `.github/workflows/sync-ryanhelms-deps.yml`, `scripts/sync-ryanhelms-deps.mjs`, and `.github/dependabot.yml`.
 - **Versioned builds & live display:** `scripts/resolve-version.mjs` resolves the canonical plugin version (`VITE_PLUGIN_VERSION` → `../.claude-plugin/plugin.json` → `plugin.site.json` → `package.json`), displays it in the header, hero facts, release ledger, and footer status bar, and emits `dist/version.json`.
-- **Preinstalled & synced `rulebook`:** `.rules/` is subscribed to [`ryanhelms/plugin-rulebook-hub`](https://github.com/ryanhelms/plugin-rulebook-hub) (`packs: ["plugin-website"]`) with SHA-256 locking (`hub-lock.json`) and embedded `.rules/sync.mjs`.
+- **Preinstalled & synced `rulebook` + pre-commit checks:** `.rules/` is subscribed to [`ryanhelms/plugin-site-rulebook-hub`](https://github.com/ryanhelms/plugin-site-rulebook-hub) (`packs: ["plugin-site"]`) with SHA-256 locking (`hub-lock.json`), embedded `.rules/sync.mjs`, and `.githooks/pre-commit` (`npm run hooks:install`) enforcing docs-code parity, OKF 0.2 validity, version parity, and rulebook sync on every commit.
 
 ## Quickstart
 
