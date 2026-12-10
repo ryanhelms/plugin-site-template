@@ -378,10 +378,13 @@ export function configureDeploy({
     existingDeploy.sitePath && existingDeploy.sitePath !== '.'
       ? String(existingDeploy.sitePath).replace(/^\/+|\/+$/g, '')
       : '';
+  const matchesExistingSitePath =
+    Boolean(existingSitePath) &&
+    absSite.replace(/\\/g, '/').endsWith(`/${existingSitePath}`);
   const fallbackParentManifest = path.resolve(absSite, '..', '.claude-plugin', 'plugin.json');
   const repoRoot = explicitRepoRoot
     ? path.resolve(explicitRepoRoot)
-    : existingSitePath
+    : matchesExistingSitePath
       ? path.resolve(absSite, ...existingSitePath.split('/').map(() => '..'))
       : fs.existsSync(fallbackParentManifest)
         ? path.resolve(absSite, '..')

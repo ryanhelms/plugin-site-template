@@ -138,9 +138,11 @@ export function validateDeployConfig({
     deployCfg && !deployCfg.__parseError && deployCfg.sitePath && deployCfg.sitePath !== '.'
       ? String(deployCfg.sitePath).replace(/^\/+|\/+$/g, '')
       : '';
+  const matchesSitePath =
+    Boolean(sitePathRel) && absSite.replace(/\\/g, '/').endsWith(`/${sitePathRel}`);
   const fallbackParentManifest = path.resolve(absSite, '..', '.claude-plugin', 'plugin.json');
-  const isSubdirSite = Boolean(sitePathRel) || fs.existsSync(fallbackParentManifest);
-  const repoRoot = sitePathRel
+  const isSubdirSite = matchesSitePath || fs.existsSync(fallbackParentManifest);
+  const repoRoot = matchesSitePath
     ? path.resolve(absSite, ...sitePathRel.split('/').map(() => '..'))
     : fs.existsSync(fallbackParentManifest)
       ? path.resolve(absSite, '..')
