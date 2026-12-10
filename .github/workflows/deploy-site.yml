@@ -1,0 +1,31 @@
+# Tests every PR into main (dry-run) and deploys the versioned Cloudflare Workers Static Assets
+# website on every push to main through ryanhelms/marketplace's shared deploy-site workflow.
+name: deploy-site
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: deploy-site-${{ github.event.pull_request.number || 'production' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    uses: ryanhelms/marketplace/.github/workflows/deploy-site.yml@main
+    with:
+      site-path: .
+      plugin-path: .
+      dry-run: ${{ github.event_name == 'pull_request' }}
+      check-rulebook: true
+    secrets:
+      cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      packages-token: ${{ secrets.PACKAGES_READ_TOKEN }}
