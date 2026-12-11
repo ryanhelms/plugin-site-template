@@ -2,6 +2,7 @@
 
 ## 2026-12-11
 
+- Upgraded `@ryanhelms/docs` (`^0.3.1`), `@ryanhelms/ui` (`^0.18.1`), and `@ryanhelms/tokens` (`^0.14.1`), and updated `renderLocalSyncDepsWorkflow` in `scripts/configure-deploy.mjs` (plus `.github/workflows/sync-ryanhelms-deps.yml`) to default `commitMode` to `direct` with GitHub App token minting and verified-build PR fallback.
 - Updated [Deployment & Sync](architecture/deployment.md), `scripts/configure-deploy.mjs`, and `.github/workflows/sync-ryanhelms-deps.yml` to reference the standalone `@ryanhelms/*` package repositories (`ryanhelms/tokens`, `ryanhelms/ui`, `ryanhelms/docs`, `ryanhelms/okf`) instead of the retiring `ryanhelms/marketplace-source` repo.
 
 ## 2026-12-10
