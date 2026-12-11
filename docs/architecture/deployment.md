@@ -15,7 +15,7 @@ stale_after: "2027-06-10T00:00:00Z"
 Every plugin repository owns its own self-contained workflows under `.github/workflows/`:
 
 1. **`deploy-site.yml`** — Installs dependencies, runs `validate-deploy-config.mjs` (config parity + `@ryanhelms/docs/check` OKF 0.2 conformance + loose-doc CI gate), checks `.rules/sync.mjs --check`, builds Vite static assets, verifies `/version.json` + `/docs.json` + `/docs-index.json` + `/llms.txt`, and deploys via `wrangler deploy` on push to `main`.
-2. **`sync-ryanhelms-deps.yml`** — Automatically upgrades `@ryanhelms/tokens`, `@ryanhelms/ui`, and `@ryanhelms/docs` whenever `ryanhelms/marketplace-source` publishes a new package version or on daily schedule.
+2. **`sync-ryanhelms-deps.yml`** — Automatically upgrades `@ryanhelms/tokens`, `@ryanhelms/ui`, and `@ryanhelms/docs` whenever an `@ryanhelms/*` package repository (`ryanhelms/tokens`, `ryanhelms/ui`, `ryanhelms/docs`, `ryanhelms/okf`) publishes a new version or on daily schedule.
 
 ## Machine-Readable Endpoints
 
