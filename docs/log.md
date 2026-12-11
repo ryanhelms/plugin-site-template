@@ -1,5 +1,9 @@
 # Documentation Log
 
+## 2026-12-11
+
+- Updated [Deployment & Sync](architecture/deployment.md), `scripts/configure-deploy.mjs`, and `.github/workflows/sync-ryanhelms-deps.yml` to reference the standalone `@ryanhelms/*` package repositories (`ryanhelms/tokens`, `ryanhelms/ui`, `ryanhelms/docs`, `ryanhelms/okf`) instead of the retiring `ryanhelms/marketplace-source` repo.
+
 ## 2026-12-10
 
 - Updated `scripts/validate-deploy-config.mjs` to support Rulebook v3 multi-hub `hubs[]` subscriptions (with legacy v1/v2 migration warnings) and migrated repository `.rules/` and `.rules/sync.mjs` to Rulebook `0.3.0` config v3 / lockfile v2.
