@@ -5,9 +5,9 @@ description: How plugin websites resolve versions, validate OKF documentation, s
 status: stable
 tags: [architecture, cloudflare, ci, provenance]
 generated:
-  by: plugin-forge/0.4.0
-  at: "2026-12-10T21:00:00Z"
-stale_after: "2027-06-10T00:00:00Z"
+  by: "process:codex"
+  at: "2026-12-12T16:16:30Z"
+stale_after: "2027-06-12T00:00:00Z"
 ---
 
 # Deployment Architecture
@@ -15,7 +15,9 @@ stale_after: "2027-06-10T00:00:00Z"
 Every plugin repository owns its own self-contained workflows under `.github/workflows/`:
 
 1. **`deploy-site.yml`** — Installs dependencies, runs `validate-deploy-config.mjs` (config parity + `@ryanhelms/docs/check` OKF 0.2 conformance + loose-doc CI gate), checks `.rules/sync.mjs --check`, builds Vite static assets, verifies `/version.json` + `/docs.json` + `/docs-index.json` + `/llms.txt`, and deploys via `wrangler deploy` on push to `main`.
-2. **`sync-ryanhelms-deps.yml`** — Automatically upgrades `@ryanhelms/tokens`, `@ryanhelms/ui`, and `@ryanhelms/docs` whenever an `@ryanhelms/*` package repository (`ryanhelms/tokens`, `ryanhelms/ui`, `ryanhelms/docs`, `ryanhelms/okf`) publishes a new version or on daily schedule.
+2. **`sync-ryanhelms-deps.yml`** checks the site's `@ryanhelms/*` dependencies on a `ryanhelms-package-published` dispatch, on the daily schedule and on manual runs. A failed registry lookup stops the sync before it edits manifests. The workflow refreshes lockfiles and runs the available typecheck, test and build scripts. A direct push requires successful verification, direct mode and a GitHub App token. Other updates go through a pull request.
+
+The dependency workflow handles published packages. Use the template's [local design sync](../getting-started/overview.md) for changes to the shared React components, CSS and design test. The site build emits local WOFF2 files and their font licenses alongside its JavaScript and CSS.
 
 ## Machine-Readable Endpoints
 
