@@ -1,5 +1,12 @@
 # Documentation Log
 
+## 2026-12-12
+
+- Fixed mobile deep links under wrapped navigation and breadcrumbs. Compact navigation keeps full labels and touch targets, and scrolling cancels the pending font adjustment.
+- Aligned the template with the Helms website design packages, local fonts and license notices. Documented the six shared files, `sync:design` checks and write mode in the [Template Overview](getting-started/overview.md).
+- Updated [Deployment Architecture](architecture/deployment.md) to cover dependency lookup failures, verified GitHub App pushes and pull request fallback.
+- Added the optional guide shell, combined page and documentation search, and stock navigation, footer and hero options. The [Template Overview](getting-started/overview.md) lists the portable files and explains how to opt in.
+
 ## 2026-12-11
 
 - Upgraded `@ryanhelms/docs` (`^0.3.1`), `@ryanhelms/ui` (`^0.18.1`), and `@ryanhelms/tokens` (`^0.14.1`), and updated `renderLocalSyncDepsWorkflow` in `scripts/configure-deploy.mjs` (plus `.github/workflows/sync-ryanhelms-deps.yml`) to default `commitMode` to `direct` with GitHub App token minting and verified-build PR fallback.

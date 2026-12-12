@@ -38,12 +38,22 @@
     {
       "kind": "design",
       "name": "@ryanhelms/ui",
-      "summary": "Helms tokens and shared atomic components (PluginSiteTemplate, SiteHeader, SiteFooter) synced from GitHub Packages."
+      "summary": "Shared Helms components, dark and light themes, locally served fonts and license notices from GitHub Packages."
     },
     {
       "kind": "docs",
       "name": "@ryanhelms/docs",
       "summary": "OKF 0.2 knowledge browser with /docs/graph, ⌘K BM25 search, SHA-256 provenance, and /llms.txt endpoints."
+    },
+    {
+      "kind": "template",
+      "name": "GuideSite",
+      "summary": "Use the stock landing page or add custom guide pages with shared navigation, theming and keyboard search across pages and docs."
+    },
+    {
+      "kind": "tool",
+      "name": "sync:design",
+      "summary": "Check local consumer sites for design drift and update the six managed files with --write."
     },
     {
       "kind": "rules",

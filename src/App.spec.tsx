@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from './App';
+import siteConfig from '../plugin.site.json';
 import { resolveVersionMeta } from '../scripts/resolve-version.mjs';
 
 const TEST_META = {
@@ -32,6 +33,33 @@ describe('Plugin site template', () => {
     fireEvent.click(docsLinks[0]!);
     expect(window.location.pathname).toBe('/docs');
     expect(screen.getByRole('heading', { level: 1, name: /documentation/i })).toBeInTheDocument();
+    expect(screen.getByText('Helms Plugin Fleet')).toBeInTheDocument();
+  });
+
+  it.each(['/', '/docs'])('opens a single stock search dialog on %s', (path) => {
+    window.history.replaceState(null, '', path);
+    render(<App />);
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAccessibleName(`Search ${siteConfig.displayName} docs`);
+    fireEvent(dialog, new Event('cancel', { cancelable: true }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('keeps the landing page and stock actions without a guide renderer', () => {
+    render(
+      <App
+        config={{ ...siteConfig, guide: { navigation: [{ label: 'Guide', href: '/guide' }] } }}
+        extraNavLinks={[{ label: 'Directory', href: '/directory', reload: true }]}
+        extraFooterLinks={[{ label: 'Index', href: '/directory/index.json', reload: true }]}
+        heroExtraAction={{ label: 'Browse directory', href: '/directory' }}
+      />,
+    );
+    expect(screen.getByRole('heading', { level: 1, name: siteConfig.headline })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Guide' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Directory' })).toHaveAttribute('href', '/directory');
+    expect(screen.getByRole('link', { name: 'Index' })).toHaveAttribute('href', '/directory/index.json');
+    expect(screen.getByRole('link', { name: 'Browse directory' })).toHaveAttribute('href', '/directory');
   });
 
   it('switches harness install commands when selecting another tab', () => {
